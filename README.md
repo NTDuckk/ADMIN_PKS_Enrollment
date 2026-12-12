@@ -1,22 +1,40 @@
 # Enrollment Admin
 
-Chạy API từ thư mục `API_Enrollment` với `npm run dev`. Sau đó chạy trong `ADMIN_Enrollment`:
+Giao diện React và Vite dành cho Admin/Staff để quản lý khóa học, môn học, giảng viên và xem danh sách ghi danh. 
 
-```sh
-npm install
+## Yêu cầu
+
+- Node.js từ `22.13.0` và npm.
+- MySQL đang chạy và tài khoản kết nối có quyền trên database Enrollment.
+- `API_Enrollment` chạy cùng lúc với giao diện Admin. Cổng mặc định của API là `5000`, của Admin là `3041`.
+
+## 1. Chạy API Enrollment
+
+Chạy theo file Readme của API_Enrollment
+
+
+## 2. Chạy giao diện Admin
+
+Mở terminal thứ hai tại thư mục gốc của dự án.
+
+```powershell
+cd ADMIN_Enrollment
+npm i 
 npm run dev
 ```
 
-Mở [trang đăng nhập admin](http://127.0.0.1:3041/login). Dùng email và mật khẩu của tài khoản Enrollment đã xác thực email, đang hoạt động và có `users.role` là `admin` hoặc `staff`. Đăng nhập thành công sẽ mở `/dashboard`.
+Mở [trang đăng nhập Admin](http://127.0.0.1:3041/login). Vite chuyển tiếp `/api` tới máy chủ Enrollment. Nếu API chạy ở địa chỉ khác, chỉnh `ADMIN_Enrollment/.env` rồi khởi động lại Admin.
 
-Vite đọc `VITE_API_URL` từ `.env` để chuyển tiếp các yêu cầu `/api` tới máy chủ Enrollment. Giá trị mặc định là `http://localhost:5000/api`. Có thể dùng `ENROLLMENT_API_TARGET` để ghi đè địa chỉ proxy. Khi triển khai, phục vụ bản build từ `npm run build`, chuyển tiếp `/api` trên cùng origin tới API và trả `index.html` cho các route phía trình duyệt như `/login` và `/dashboard`.
+```dotenv
+VITE_API_URL=http://127.0.0.1:5000/api
+```
 
-Form ở `src/sections/auth`, route và kiểm tra phiên ở `src/routes`, giao diện dashboard ở `src/layout/Dashboard`, còn danh sách mục sidebar ở `src/menu-items`. API admin dùng các route `/api/auth/admin/login`, `/api/auth/admin/me` và `/api/auth/admin/logout` với JWT trong cookie HttpOnly.
 
-## Quản lý khóa học
+## 3. Đăng nhập và kiểm tra
 
-Chạy `npm run migrate` trong `API_Enrollment` để cập nhật cấu trúc bảng `courses`. Với khóa học cũ, migration dùng lịch học để điền những mốc đăng ký còn thiếu. Mở **Khóa học** trên sidebar để tìm kiếm, lọc và quản lý khóa học. Môn học và giảng viên được lấy từ các bản ghi đang hoạt động trong `subject` và `teacher`.
+Tài khoản admin: admin
+Mật khẩu admin: 123456
 
-Trạng thái dùng lịch mở và đóng đăng ký theo giờ Việt Nam. Form thêm và sửa mở ngay trong danh sách. Nội dung khóa học dùng CKEditor 5. Đặt `VITE_CKEDITOR_LICENSE_KEY` trong môi trường Admin để dùng khóa bản quyền của bạn. Giá trị mặc định `GPL` dành cho trường hợp sử dụng phù hợp với giấy phép GPL.
+Sau khi đăng nhập, có thể thực hiện CRUD  **Môn học**, **Giảng viên** và **Khóa học**. Cần ít nhất một môn học và một giảng viên đang hoạt động để tạo khóa học.
 
-Số đã đăng ký đếm học viên có ghi danh `pending` hoặc `confirmed`. Xóa khóa học đánh dấu `deleted_at` và giữ dữ liệu ghi danh. Khóa học cũ thiếu tên hiển thị theo mã khóa học cho đến khi được đặt tên.
+Trạng thái khóa học dựa trên lịch mở và đóng đăng ký theo giờ Việt Nam. Số đã đăng ký đếm học viên có ghi danh.

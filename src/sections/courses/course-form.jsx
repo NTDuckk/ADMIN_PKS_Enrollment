@@ -16,7 +16,7 @@ const dateFields = [
   { name: 'closeEnrollDate', label: 'Ngày đóng đăng ký', after: 'startEnrollDate' },
 ];
 
-export default function CourseForm({ course, options, onClose, onSaved }) {
+export default function CourseForm({ course, options, saving, disabled, onSavingChange, onClose, onSaved }) {
   const [values, setValues] = useState({
     name: course?.name ?? '',
     subjectId: course?.subjectId ?? '',
@@ -31,11 +31,11 @@ export default function CourseForm({ course, options, onClose, onSaved }) {
     content: course?.content ?? '',
   });
   const [error, setError] = useState('');
-  const [saving, setSaving] = useState(false);
   const { subjects, teachers } = options;
   const hasSubject = subjects.some(({ id }) => id === values.subjectId);
   const hasTeacher = teachers.some(({ id }) => id === values.teacherId);
   const minimumCapacity = course?.registeredCount ?? 0;
+  const locked = saving || disabled;
 
   function changeField(name, value) {
     setValues((previous) => ({ ...previous, [name]: value }));
@@ -47,8 +47,8 @@ export default function CourseForm({ course, options, onClose, onSaved }) {
 
   async function submit(event) {
     event.preventDefault();
-    if (saving || !hasSubject || !hasTeacher) return;
-    setSaving(true);
+    if (locked || !hasSubject || !hasTeacher) return;
+    onSavingChange(true);
     setError('');
     const data = { ...values, price: Number(values.price), capacity: Number(values.capacity) };
     try {
@@ -57,14 +57,15 @@ export default function CourseForm({ course, options, onClose, onSaved }) {
       onSaved(course ? 'Đã cập nhật khóa học.' : 'Đã thêm khóa học.');
     } catch (saveError) {
       setError(saveError.message);
-      setSaving(false);
+    } finally {
+      onSavingChange(false);
     }
   }
 
   return (
-    <Stack component="form" aria-label={course ? 'Sửa khóa học' : 'Thêm khóa học'} spacing={2} onSubmit={submit}>
+    <Stack component="form" aria-label={course ? 'Sửa khóa học' : 'Thêm khóa học'} aria-busy={saving} spacing={2} onSubmit={submit}>
       {error && <Alert severity="error">{error}</Alert>}
-      <Box component="fieldset" disabled={saving} sx={{
+      <Box component="fieldset" disabled={locked} sx={{
         display: 'grid', gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))' },
         gap: 2, border: 0, p: 0, m: 0, minWidth: 0,
       }}>
@@ -90,13 +91,13 @@ export default function CourseForm({ course, options, onClose, onSaved }) {
         <TextField multiline minRows={2} label="Mô tả ngắn" {...field('description')} sx={{ gridColumn: '1 / -1' }} />
         <Box sx={{ gridColumn: '1 / -1', minWidth: 0 }}>
           <Suspense fallback={<LinearProgress aria-label="Đang tải trình soạn thảo" />}>
-            <CourseContentEditor value={values.content} onChange={(value) => changeField('content', value)} disabled={saving} />
+            <CourseContentEditor value={values.content} onChange={(value) => changeField('content', value)} disabled={locked} />
           </Suspense>
         </Box>
       </Box>
       <Stack direction="row" spacing={1.5} justifyContent="flex-end">
-        <Button type="button" onClick={onClose} disabled={saving}>Hủy</Button>
-        <Button type="submit" variant="contained" disabled={saving || !hasSubject || !hasTeacher}>
+        <Button type="button" onClick={onClose} disabled={locked}>Hủy</Button>
+        <Button type="submit" variant="contained" disabled={locked || !hasSubject || !hasTeacher}>
           {saving ? 'Đang lưu…' : 'Lưu khóa học'}
         </Button>
       </Stack>

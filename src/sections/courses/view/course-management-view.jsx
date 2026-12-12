@@ -35,10 +35,14 @@ export default function CourseManagementView() {
   const [form, setForm] = useState(null);
   const [dialog, setDialog] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [savingForm, setSavingForm] = useState(false);
   const [notice, setNotice] = useState(null);
   const subjects = options?.subjects ?? [];
   const teachers = options?.teachers ?? [];
   const hasOptions = subjects.length > 0 && teachers.length > 0;
+  const optionsLoading = !options && !optionsError;
+  const actionsDisabled = busy || savingForm;
+  const courseActionsDisabled = actionsDisabled || catalog.loading;
   const adding = form?.courseId === null;
 
   useEffect(() => {
@@ -53,8 +57,8 @@ export default function CourseManagementView() {
 
   useEffect(() => {
     const controller = new AbortController();
+    setCatalog((previous) => ({ ...previous, loading: true, error: '' }));
     const timer = setTimeout(() => {
-      setCatalog((previous) => ({ ...previous, loading: true, error: '' }));
       courseService.list({ search, subjectId }, controller.signal).then((data) => {
         if (!controller.signal.aborted) setCatalog({ courses: data.courses, loading: false });
       }).catch((error) => {
@@ -107,6 +111,7 @@ export default function CourseManagementView() {
   }
 
   async function toggleHidden(course) {
+    if (actionsDisabled) return;
     setBusy(true);
     try {
       await courseService.setHidden(course.id, !course.hidden);
@@ -119,6 +124,7 @@ export default function CourseManagementView() {
   }
 
   async function confirmDelete() {
+    if (actionsDisabled) return;
     setBusy(true);
     try {
       await courseService.remove(dialog.course.id);
@@ -143,6 +149,7 @@ export default function CourseManagementView() {
             size="small"
             label="Tìm theo tên khóa học"
             value={search}
+            disabled={actionsDisabled}
             onChange={(event) => setSearch(event.target.value)}
             slotProps={{
               htmlInput: { maxLength: 255 },
@@ -154,6 +161,7 @@ export default function CourseManagementView() {
             size="small"
             label="Môn học"
             value={subjectId}
+            disabled={actionsDisabled || optionsLoading}
             onChange={(event) => setSubjectId(event.target.value)}
             slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}
             sx={{ flexShrink: 0, width: { xs: '100%', sm: 250 } }}
@@ -164,7 +172,7 @@ export default function CourseManagementView() {
         </Stack>
       </Paper>
 
-      <Button variant="contained" startIcon={<Add />} disabled={!hasOptions} aria-expanded={adding}
+      <Button variant="contained" startIcon={<Add />} disabled={!hasOptions || courseActionsDisabled} aria-expanded={adding}
         aria-controls={adding ? 'new-course-form' : undefined} onClick={() => toggleForm(null)}
         sx={{ alignSelf: 'flex-end' }}>
         Thêm khóa học
@@ -172,7 +180,9 @@ export default function CourseManagementView() {
 
       <Collapse in={adding} mountOnEnter unmountOnExit>
         <Paper id="new-course-form" variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 2 }}>
-          <CourseForm options={options ?? { subjects, teachers }} onClose={() => closeForm(form)}
+          <CourseForm options={options ?? { subjects, teachers }} saving={savingForm} disabled={busy}
+            onSavingChange={setSavingForm}
+            onClose={() => closeForm(form)}
             onSaved={(message) => handleFormSaved(message, form)} />
         </Paper>
       </Collapse>
@@ -188,7 +198,9 @@ export default function CourseManagementView() {
       {options && !hasOptions && (
         <Alert severity="info">Cần có môn học và giảng viên đang hoạt động để thêm khóa học.</Alert>
       )}
-      {catalog.loading && <LinearProgress aria-label="Đang tải danh sách khóa học" />}
+      {(catalog.loading || optionsLoading) && (
+        <LinearProgress aria-label={optionsLoading ? 'Đang tải môn học và giảng viên' : 'Đang tải danh sách khóa học'} />
+      )}
       {catalog.error && (
         <Alert severity="error" action={<Button color="inherit" onClick={reloadCourses}>Thử lại</Button>}>
           {catalog.error}
@@ -205,18 +217,19 @@ export default function CourseManagementView() {
             key={course.id}
             course={course}
             expanded={form?.courseId === course.id}
-            busy={busy}
+            busy={courseActionsDisabled}
             onEdit={toggleForm}
             onEnrollments={(selected) => setDialog({ type: 'enrollments', course: selected })}
             onDelete={(selected) => setDialog({ type: 'delete', course: selected })}
           >
             <Stack spacing={2}>
               <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-                <Button type="button" size="small" disabled={busy} onClick={() => toggleHidden(course)}>
-                  {course.hidden ? 'Hiện khóa học' : 'Ẩn khóa học'}
+                <Button type="button" size="small" disabled={courseActionsDisabled} onClick={() => toggleHidden(course)}>
+                  {busy ? 'Đang cập nhật…' : course.hidden ? 'Hiện khóa học' : 'Ẩn khóa học'}
                 </Button>
               </Box>
               <CourseForm course={course} options={options ?? { subjects, teachers }}
+                saving={savingForm} disabled={busy} onSavingChange={setSavingForm}
                 onClose={() => closeForm(form)} onSaved={(message) => handleFormSaved(message, form)} />
             </Stack>
           </CourseCard>

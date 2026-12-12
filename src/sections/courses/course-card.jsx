@@ -38,7 +38,7 @@ export default function CourseCard({ course, expanded, onEdit, onEnrollments, on
             {number.format(course.registeredCount)} / {number.format(course.capacity)}
           </Typography>
         </Box>
-        <Button type="button" size="small" onClick={() => onEnrollments(course)}
+        <Button type="button" size="small" disabled={busy} onClick={() => onEnrollments(course)}
           aria-label={`Danh sách ghi danh của ${course.name}`} sx={{ justifySelf: 'start', whiteSpace: 'nowrap' }}>
           Danh sách
         </Button>

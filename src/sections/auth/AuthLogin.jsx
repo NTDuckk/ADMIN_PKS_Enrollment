@@ -10,6 +10,7 @@ import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 import { APP_DEFAULT_PATH } from '../../config';
+import { useAuthNotice } from '../../contexts/auth-notice';
 import authService from '../../services/authService';
 
 const validators = {
@@ -30,6 +31,7 @@ export default function AuthLogin() {
   const [status, setStatus] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const notify = useAuthNotice();
 
   function validateField({ target: { name, value } }) {
     setErrors((current) => ({ ...current, [name]: validators[name](value) }));
@@ -50,6 +52,7 @@ export default function AuthLogin() {
     setIsSubmitting(true);
     try {
       await authService.login({ email, password });
+      notify({ severity: 'success', message: 'Đăng nhập thành công.' });
       navigate(APP_DEFAULT_PATH, { replace: true });
     } catch (error) {
       setStatus(error.message);
@@ -63,12 +66,13 @@ export default function AuthLogin() {
       <Typography variant="h5" component="h1" fontWeight={700} align="center">
         Đăng nhập quản trị
       </Typography>
-      <Stack component="form" noValidate onSubmit={handleLogin} spacing={2.5}>
+      <Stack component="form" noValidate onSubmit={handleLogin} aria-busy={isSubmitting} spacing={2.5}>
         <TextField
           id="admin-email"
           name="email"
           label="Email hoặc tên đăng nhập"
           autoComplete="username"
+          disabled={isSubmitting}
           required
           onBlur={validateField}
           onChange={errors.email ? validateField : undefined}
@@ -81,6 +85,7 @@ export default function AuthLogin() {
           label="Mật khẩu"
           type={showPassword ? 'text' : 'password'}
           autoComplete="current-password"
+          disabled={isSubmitting}
           required
           onBlur={validateField}
           onChange={errors.password ? validateField : undefined}
@@ -92,6 +97,7 @@ export default function AuthLogin() {
                 <InputAdornment position="end">
                   <IconButton
                     type="button"
+                    disabled={isSubmitting}
                     aria-label={showPassword ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                     onClick={() => setShowPassword((visible) => !visible)}
                     onMouseDown={(event) => event.preventDefault()}

@@ -48,7 +48,7 @@ export default function CatalogManagementView({ label, nameLabel, service }) {
     <Stack spacing={2.5} sx={{ p: { xs: 2, md: 3, xl: 4 }, maxWidth: 1640, mx: 'auto' }}>
       <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" flexWrap="wrap" useFlexGap>
         <Typography component="h1" variant="h4" fontWeight={700}>Quản lý {label}</Typography>
-        <Button variant="contained" startIcon={<Add />} onClick={() => setShowForm(true)}>Thêm {label}</Button>
+        <Button variant="contained" startIcon={<Add />} disabled={!items && !error} onClick={() => setShowForm(true)}>Thêm {label}</Button>
       </Stack>
 
       {!items && !error && <LinearProgress aria-label={`Đang tải danh sách ${label}`} />}

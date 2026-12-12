@@ -16,9 +16,8 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
 import courseService from '../../services/courseService';
+import { formatCourseDate } from './course-dates';
 import { enrollmentStatuses } from './course-status';
-
-const dateFormat = new Intl.DateTimeFormat('vi-VN', { dateStyle: 'short', timeStyle: 'short', timeZone: 'UTC' });
 
 export default function CourseEnrollmentsDialog({ course, onClose }) {
   const [result, setResult] = useState(null);
@@ -60,7 +59,7 @@ export default function CourseEnrollmentsDialog({ course, onClose }) {
             <Table aria-label="Học viên đã ghi danh" size="small" sx={{ minWidth: 690 }}>
               <TableHead>
                 <TableRow>
-                  {['Họ tên', 'Email', 'Khóa học', 'Thời gian đăng ký', 'Trạng thái'].map((label) => (
+                  {['Họ tên', 'Email', 'Tên khóa học', 'Thời gian đăng ký', 'Trạng thái'].map((label) => (
                     <TableCell key={label} sx={{ fontWeight: 700, bgcolor: 'background.default' }}>{label}</TableCell>
                   ))}
                 </TableRow>
@@ -73,7 +72,7 @@ export default function CourseEnrollmentsDialog({ course, onClose }) {
                       <TableCell component="th" scope="row">{row.name}</TableCell>
                       <TableCell>{row.email}</TableCell>
                       <TableCell>{row.courseName}</TableCell>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{row.enrolledAt ? dateFormat.format(new Date(`${row.enrolledAt}Z`)) : '—'}</TableCell>
+                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatCourseDate(row.enrolledAt)}</TableCell>
                       <TableCell><Chip size="small" color={status?.color} label={status?.label || 'Chưa có trạng thái'} /></TableCell>
                     </TableRow>
                   );

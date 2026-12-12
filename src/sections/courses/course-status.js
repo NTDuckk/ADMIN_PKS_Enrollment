@@ -5,7 +5,7 @@ export const courseStatuses = {
 };
 
 export const enrollmentStatuses = {
-  pending: { label: 'Chờ xác nhận', color: 'warning' },
+  pending: { label: 'Chờ thanh toán', color: 'warning' },
   confirmed: { label: 'Đã xác nhận', color: 'success' },
   cancelled: { label: 'Đã hủy', color: 'default' },
   expired: { label: 'Hết hạn', color: 'default' },

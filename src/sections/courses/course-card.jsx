@@ -3,7 +3,6 @@ import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
-import Link from '@mui/material/Link';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { formatCourseDate } from './course-dates';
@@ -19,7 +18,7 @@ export default function CourseCard({ course, expanded, onEdit, onEnrollments, on
     <Card component="article" variant="outlined" sx={{ borderRadius: 2 }}>
       <Box sx={{
         display: 'grid', alignItems: 'center', gap: { xs: 1.5, lg: 2 }, p: { xs: 2, md: 2.5 },
-        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)) auto auto' },
+        gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', lg: 'minmax(0, 1.8fr) repeat(3, minmax(0, 1fr)) auto auto auto' },
       }}>
         <Typography component="h2" variant="subtitle1" fontWeight={700}
           sx={{ overflowWrap: 'anywhere', gridColumn: { xs: '1 / -1', lg: 'auto' } }}>
@@ -35,11 +34,14 @@ export default function CourseCard({ course, expanded, onEdit, onEnrollments, on
         </Box>
         <Box>
           <Typography component="div" variant="caption" color="text.secondary">Đã đăng ký / Tối đa</Typography>
-          <Link component="button" type="button" variant="body2" onClick={() => onEnrollments(course)}
-            aria-label={`Xem ghi danh của ${course.name}`}>
+          <Typography variant="body2" sx={{ whiteSpace: 'nowrap' }}>
             {number.format(course.registeredCount)} / {number.format(course.capacity)}
-          </Link>
+          </Typography>
         </Box>
+        <Button type="button" size="small" onClick={() => onEnrollments(course)}
+          aria-label={`Danh sách ghi danh của ${course.name}`} sx={{ justifySelf: 'start', whiteSpace: 'nowrap' }}>
+          Danh sách
+        </Button>
         <Chip size="small" label={courseStatuses[course.status]} color={statusColors[course.status]}
           variant="outlined" sx={{ justifySelf: 'start' }} />
         <Stack direction="row" spacing={1} sx={{ gridColumn: { xs: '1 / -1', lg: 'auto' }, justifyContent: 'flex-end' }}>

@@ -7,6 +7,7 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import courseService from '../../services/courseService';
+import { formatCourseDate } from './course-dates';
 
 const CourseContentEditor = lazy(() => import('./course-content-editor'));
 const dateFields = [
@@ -23,10 +24,7 @@ export default function CourseForm({ course, options, saving, disabled, onSaving
     teacherId: course?.teacherId ?? '',
     price: course?.price ?? '',
     capacity: course?.capacity ?? '',
-    startDate: course?.startDate ?? '',
-    closeDate: course?.closeDate ?? '',
-    startEnrollDate: course?.startEnrollDate ?? '',
-    closeEnrollDate: course?.closeEnrollDate ?? '',
+    ...Object.fromEntries(dateFields.map(({ name }) => [name, course?.[name]?.replace(/\+07:00$/, '') ?? ''])),
     description: course?.description ?? '',
     content: course?.content ?? '',
   });
@@ -86,6 +84,7 @@ export default function CourseForm({ course, options, saving, disabled, onSaving
           slotProps={{ htmlInput: { min: minimumCapacity, step: 1 } }} />
         {dateFields.map(({ name, label, after }) => (
           <TextField key={name} required type="datetime-local" label={label} {...field(name)}
+            helperText={values[name] ? formatCourseDate(values[name]) : 'YYYY-MM-DD HH:mm (UTC+7)'}
             slotProps={{ inputLabel: { shrink: true }, htmlInput: { min: values[after] || undefined, step: 1 } }} />
         ))}
         <TextField multiline minRows={2} label="Mô tả ngắn" {...field('description')} sx={{ gridColumn: '1 / -1' }} />

@@ -10,6 +10,7 @@ import courseService from '../../services/courseService';
 import { formatCourseDate } from './course-dates';
 
 const CourseContentEditor = lazy(() => import('./course-content-editor'));
+const optionStyle = { whiteSpace: 'normal', overflowWrap: 'anywhere' };
 const dateFields = [
   { name: 'startDate', label: 'Ngày bắt đầu khóa học' },
   { name: 'closeDate', label: 'Ngày kết thúc khóa học', after: 'startDate' },
@@ -70,12 +71,16 @@ export default function CourseForm({ course, options, saving, disabled, onSaving
         <TextField required label="Tên khóa học" {...field('name')}
           slotProps={{ htmlInput: { maxLength: 255 } }} sx={{ gridColumn: '1 / -1' }} />
         <TextField required select label="Môn học" disabled={locked} {...field('subjectId')}>
-          {values.subjectId && !hasSubject && <MenuItem value={values.subjectId} disabled>{course?.subjectName} đã bị xóa</MenuItem>}
-          {subjects.map(({ id, name }) => <MenuItem key={id} value={id}>{name}</MenuItem>)}
+          {values.subjectId && !hasSubject && (
+            <MenuItem value={values.subjectId} disabled sx={optionStyle}>{course?.subjectName} đã bị xóa</MenuItem>
+          )}
+          {subjects.map(({ id, name }) => <MenuItem key={id} value={id} sx={optionStyle}>{name}</MenuItem>)}
         </TextField>
         <TextField required select label="Giảng viên" disabled={locked} {...field('teacherId')}>
-          {values.teacherId && !hasTeacher && <MenuItem value={values.teacherId} disabled>{course?.teacherName} đã bị xóa</MenuItem>}
-          {teachers.map(({ id, name }) => <MenuItem key={id} value={id}>{name}</MenuItem>)}
+          {values.teacherId && !hasTeacher && (
+            <MenuItem value={values.teacherId} disabled sx={optionStyle}>{course?.teacherName} đã bị xóa</MenuItem>
+          )}
+          {teachers.map(({ id, name }) => <MenuItem key={id} value={id} sx={optionStyle}>{name}</MenuItem>)}
         </TextField>
         <TextField required type="number" label="Học phí (đồng)" {...field('price')}
           slotProps={{ htmlInput: { min: 0, step: 'any' } }} />

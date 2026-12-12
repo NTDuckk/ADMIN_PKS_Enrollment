@@ -64,7 +64,10 @@ export default function CatalogManagementView({ label, nameLabel, service }) {
       )}
       {items?.length > 0 && (
         <TableContainer component={Paper} variant="outlined">
-          <Table aria-label={`Danh sách ${label}`}>
+          <Table
+            aria-label={`Danh sách ${label}`}
+            sx={{ '& td, & th': { overflowWrap: 'anywhere', px: { xs: 1.5, sm: 2 } } }}
+          >
             <TableHead>
               <TableRow>
                 <TableCell>Mã {label}</TableCell>

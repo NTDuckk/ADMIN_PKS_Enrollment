@@ -167,7 +167,11 @@ export default function CourseManagementView() {
             sx={{ flexShrink: 0, width: { xs: '100%', sm: 250 } }}
           >
             <MenuItem value="">Tất cả môn học</MenuItem>
-            {subjects.map((subject) => <MenuItem key={subject.id} value={subject.id}>{subject.name}</MenuItem>)}
+            {subjects.map((subject) => (
+              <MenuItem key={subject.id} value={subject.id} sx={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
+                {subject.name}
+              </MenuItem>
+            ))}
           </TextField>
         </Stack>
       </Paper>
@@ -241,7 +245,9 @@ export default function CourseManagementView() {
         <Dialog open onClose={busy ? undefined : () => setDialog(null)} aria-labelledby="delete-course-title">
           <DialogTitle id="delete-course-title">Xóa khóa học</DialogTitle>
           <DialogContent>
-            <DialogContentText>Khóa học “{dialog.course.name}” sẽ bị đưa ra khỏi danh sách. Dữ liệu ghi danh được lưu lại.</DialogContentText>
+            <DialogContentText sx={{ overflowWrap: 'anywhere' }}>
+              Khóa học “{dialog.course.name}” sẽ bị đưa ra khỏi danh sách. Dữ liệu ghi danh được lưu lại.
+            </DialogContentText>
             {dialog.error && <Alert severity="error" sx={{ mt: 2 }}>{dialog.error}</Alert>}
           </DialogContent>
           <DialogActions>

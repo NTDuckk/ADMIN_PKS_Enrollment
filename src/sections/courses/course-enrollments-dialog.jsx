@@ -15,11 +15,18 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
 import courseService from '../../services/courseService';
 import { formatCourseDate } from './course-dates';
 import { enrollmentStatuses } from './course-status';
 
+function EnrollmentStatus({ value }) {
+  const status = enrollmentStatuses[value];
+  return <Chip size="small" color={status?.color} label={status?.label || 'Chưa có trạng thái'} />;
+}
+
 export default function CourseEnrollmentsDialog({ course, onClose }) {
+  const compact = useMediaQuery((theme) => theme.breakpoints.down('md'));
   const [result, setResult] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -39,8 +46,15 @@ export default function CourseEnrollmentsDialog({ course, onClose }) {
   }
 
   return (
-    <Dialog open onClose={onClose} fullWidth maxWidth="lg" aria-labelledby="course-enrollments-title">
-      <DialogTitle id="course-enrollments-title">
+    <Dialog
+      open
+      onClose={onClose}
+      fullWidth
+      maxWidth="lg"
+      aria-labelledby="course-enrollments-title"
+      slotProps={{ paper: { sx: { m: { xs: 1, sm: 4 }, width: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 64px)' } } } }}
+    >
+      <DialogTitle id="course-enrollments-title" sx={{ overflowWrap: 'anywhere', px: { xs: 2, sm: 3 } }}>
         Danh sách ghi danh
         <Typography component="span" display="block" variant="body2" color="text.secondary">
           {result?.courseName || course.name}
@@ -54,9 +68,46 @@ export default function CourseEnrollmentsDialog({ course, onClose }) {
           </Alert>
         )}
         {result?.enrollments?.length === 0 && <Box sx={{ p: 3, color: 'text.secondary' }}>Chưa có học viên ghi danh.</Box>}
-        {result?.enrollments?.length > 0 && (
+        {result?.enrollments?.length > 0 && compact && (
+          <Box
+            component="ul"
+            role="list"
+            aria-label="Học viên đã ghi danh"
+            sx={{ m: 0, p: 0, listStyle: 'none', overflowWrap: 'anywhere', '& > li + li': { borderTop: 1, borderColor: 'divider' } }}
+          >
+            {result.enrollments.map((row) => (
+              <Box component="li" key={row.id} sx={{ p: 2 }}>
+                <Box sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+                  <Typography variant="subtitle2" fontWeight={700}>{row.name}</Typography>
+                  <EnrollmentStatus value={row.status} />
+                </Box>
+                <Box
+                  component="dl"
+                  sx={{
+                    m: 0, mt: 1.5, display: 'grid', gap: 1.5,
+                    '& dt': { color: 'text.secondary' }, '& dd': { m: 0 },
+                  }}
+                >
+                  <div>
+                    <Typography component="dt" variant="caption">Email</Typography>
+                    <Typography component="dd" variant="body2">{row.email}</Typography>
+                  </div>
+                  <div>
+                    <Typography component="dt" variant="caption">Tên khóa học</Typography>
+                    <Typography component="dd" variant="body2">{row.courseName}</Typography>
+                  </div>
+                  <div>
+                    <Typography component="dt" variant="caption">Thời gian đăng ký</Typography>
+                    <Typography component="dd" variant="body2">{formatCourseDate(row.enrolledAt)}</Typography>
+                  </div>
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        )}
+        {result?.enrollments?.length > 0 && !compact && (
           <TableContainer>
-            <Table aria-label="Học viên đã ghi danh" size="small" sx={{ minWidth: 690 }}>
+            <Table aria-label="Học viên đã ghi danh" size="small" sx={{ minWidth: 690, '& td, & th': { overflowWrap: 'anywhere' } }}>
               <TableHead>
                 <TableRow>
                   {['Họ tên', 'Email', 'Tên khóa học', 'Thời gian đăng ký', 'Trạng thái'].map((label) => (
@@ -65,18 +116,15 @@ export default function CourseEnrollmentsDialog({ course, onClose }) {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {result.enrollments.map((row) => {
-                  const status = enrollmentStatuses[row.status];
-                  return (
-                    <TableRow hover key={row.id}>
-                      <TableCell component="th" scope="row">{row.name}</TableCell>
-                      <TableCell>{row.email}</TableCell>
-                      <TableCell>{row.courseName}</TableCell>
-                      <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatCourseDate(row.enrolledAt)}</TableCell>
-                      <TableCell><Chip size="small" color={status?.color} label={status?.label || 'Chưa có trạng thái'} /></TableCell>
-                    </TableRow>
-                  );
-                })}
+                {result.enrollments.map((row) => (
+                  <TableRow hover key={row.id}>
+                    <TableCell component="th" scope="row">{row.name}</TableCell>
+                    <TableCell>{row.email}</TableCell>
+                    <TableCell>{row.courseName}</TableCell>
+                    <TableCell sx={{ whiteSpace: 'nowrap' }}>{formatCourseDate(row.enrolledAt)}</TableCell>
+                    <TableCell><EnrollmentStatus value={row.status} /></TableCell>
+                  </TableRow>
+                ))}
               </TableBody>
             </Table>
           </TableContainer>
